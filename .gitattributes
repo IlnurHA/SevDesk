@@ -1,0 +1,3 @@
+# Hook scripts run in sh: keep LF line endings even with core.autocrlf=true,
+# otherwise lines end in "\r" and the scripts break.
+.githooks/* text eol=lf

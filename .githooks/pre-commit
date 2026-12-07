@@ -1,0 +1,21 @@
+#!/bin/sh
+#
+# pre-commit: runs before `git commit` creates the commit.
+# A non-zero exit code aborts the commit. Bypass once with `git commit --no-verify`.
+#
+# Check-only on purpose: auto-formatting and re-staging could sweep unstaged
+# changes into the commit when a file is only partly staged.
+#
+# Note: `cargo fmt --check` checks the working tree, not exactly the staged
+# content. Good enough for a solo repo.
+
+# Skip when no Rust files are staged (added, copied or modified).
+if ! git diff --cached --name-only --diff-filter=ACM | grep -q '\.rs$'; then
+    exit 0
+fi
+
+if ! cargo fmt --all -- --check >/dev/null 2>&1; then
+    echo "pre-commit: code is not formatted." >&2
+    echo "Run 'cargo fmt --all', stage the changes and commit again." >&2
+    exit 1
+fi
