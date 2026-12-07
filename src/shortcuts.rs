@@ -33,13 +33,13 @@ impl AppManager {
         parameters: Option<String>,
         command_handler: &mut CommandHandler,
     ) {
-        if parameters.is_none() {
+        let Some(params) = parameters else {
             return;
-        }
+        };
 
         println!("Executing prescribed commands");
 
-        for command in parameters.unwrap().split(";").collect::<Vec<_>>() {
+        for command in params.split(";").filter(|x| !x.trim().is_empty()) {
             if let Err(message) = command_handler.parse_command(command.to_string()) {
                 println!(
                     "Cannot execute prescribed command: \n\t{}\n{}",
