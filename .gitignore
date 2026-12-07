@@ -3,3 +3,6 @@
 target/
 base_data_file.txt
 resource.aps
+# Personal Claude Code notes (local only)
+CLAUDE.local.md
+NOTE.md
