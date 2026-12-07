@@ -1,0 +1,33 @@
+#!/bin/sh
+#
+# pre-push: runs before `git push` sends anything to the remote.
+# A non-zero exit code aborts the push. Bypass once with `git push --no-verify`.
+#
+# Git passes the remote name and URL as arguments ($1, $2) and one line per
+# pushed ref on stdin ("<local ref> <local sha> <remote ref> <remote sha>").
+# This hook doesn't need them: it runs the same checks as CI on the working tree.
+
+# Pushing a branch deletion (e.g. `git push origin --delete foo`) needs no checks:
+# the local sha is all zeros for deleted refs.
+zero=0000000000000000000000000000000000000000
+only_deletes=true
+while read -r local_ref local_sha remote_ref remote_sha; do
+    if [ "$local_sha" != "$zero" ]; then
+        only_deletes=false
+    fi
+done
+if [ "$only_deletes" = true ]; then
+    exit 0
+fi
+
+echo "pre-push: running clippy..." >&2
+if ! cargo clippy --all-targets --all-features -q -- -D warnings; then
+    echo "pre-push: clippy failed. Fix the warnings above and push again." >&2
+    exit 1
+fi
+
+echo "pre-push: running tests..." >&2
+if ! cargo test -q; then
+    echo "pre-push: tests failed. Fix them and push again." >&2
+    exit 1
+fi

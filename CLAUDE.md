@@ -13,13 +13,17 @@ be out of date, so also check `gh issue list`, `gh pr list` and `git status`.
 
 - `main` is protected (ruleset "main protection"): PR required (0 approvals), both CI checks
   must pass, no bypass. Never push to `main` directly.
-- Branch names: `fix/<topic>`, `refactor/<topic>`, `feat/<topic>`, `docs/<topic>`.
+- Branch names: `fix/<topic>`, `refactor/<topic>`, `feat/<topic>`, `docs/<topic>`, `chore/<topic>`.
 - Commit messages: conventional style, issue reference at the end, e.g.
   `fix: create desktop dir on every startup (Fixes #3)`.
 - CI (`.github/workflows/`, windows-latest, runs on PRs to `main` and pushes to `main`):
   - "Build and Test Rust project": `cargo build`, `cargo test`
   - "Lint Rust project": `cargo fmt --all -- --check`, `cargo clippy --all-targets --all-features -- -D warnings`
 - Before proposing a PR, run locally: `cargo fmt --all`, `cargo clippy --all-targets --all-features -- -D warnings`, `cargo test`.
+- Git hooks in `.githooks/` (enable once per clone: `git config core.hooksPath .githooks`):
+  - `pre-commit`: `cargo fmt --check` when Rust files are staged
+  - `pre-push`: clippy and tests, same as CI
+  - Don't bypass them with `--no-verify` unless the user asks.
 
 ## Running it — careful
 
