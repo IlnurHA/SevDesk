@@ -1,12 +1,11 @@
-use crate::model::SpecificDesktop;
+use crate::model::{
+    SpecificDesktop, BASE_PATH_FILE_NAME, BINDS_FILE_NAME, DESKTOP_DIR_NAME,
+    SPECIFIC_PATHS_FILE_NAME,
+};
 use std::fs;
 use std::fs::{File, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
-
-const SPECIFIC_PATHS_FILE_NAME: &str = "specific_desktops_data_file.txt";
-const BASE_PATH_FILE_NAME: &str = "base_data_file.txt";
-const BINDS_FILE_NAME: &str = "binds.txt";
 
 type Binds = Vec<(String, String)>;
 type SpecificDesktops = Vec<SpecificDesktop>;
@@ -48,6 +47,10 @@ pub fn write_specific_desktop_data_file(
             .map_err(|_| String::from("Cannot write to file"))?;
     }
     Ok(())
+}
+
+pub fn is_common_desktops_dir_exist(base_path: &Path) -> bool {
+    base_path.join(DESKTOP_DIR_NAME).is_dir()
 }
 
 pub fn is_base_data_file_exist() -> bool {
@@ -157,14 +160,19 @@ pub fn create_binds_data_file(base_path: &Path) -> Result<(), String> {
     create_file(path.as_path())
 }
 
-// pub fn create_base_data_file() -> Result<(), String> {
-//     let path = PathBuf::from(BASE_PATH_FILE_NAME);
-//     create_file(path.as_path())
-// }
-
 pub fn create_specific_desktops_data_file(base_path: &Path) -> Result<(), String> {
     let path = base_path.join(SPECIFIC_PATHS_FILE_NAME);
     create_file(path.as_path())
+}
+
+pub fn create_base_dir(base_path: &Path) -> Result<(), String> {
+    std::fs::create_dir_all(base_path).map_err(|_| String::from("Cannot create base directory"))
+}
+
+pub fn create_common_desktops_dir(base_path: &Path) -> Result<(), String> {
+    let path = base_path.join(DESKTOP_DIR_NAME);
+    std::fs::create_dir_all(path)
+        .map_err(|_| String::from("Cannot create common desktops directory"))
 }
 
 fn create_file(path: &Path) -> Result<(), String> {
