@@ -33,7 +33,9 @@ fn read_line() -> String {
 fn get_env_arguments() -> Option<String> {
     let mut arguments = env::args();
     arguments.next()?;
-    Some(arguments.collect::<Vec<String>>().join(" "))
+    let args = arguments.collect::<Vec<String>>().join(" ");
+
+    (!args.is_empty()).then_some(args)
 }
 
 // TODO:
